@@ -1,0 +1,16 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title "Blog Pessoal - Context Diagram"
+
+Person(reader, "Reader", "User who reads articles and posts on the blog")
+Person(author, "Author", "User who creates and manages content on the blog")
+
+System_Boundary(sb, "Blog Pessoal") {
+    System(blog, "Blog System", "A platform for sharing articles and posts on various topics")
+}
+
+Rel(reader, blog, "Reads articles and posts", "HTTPS")
+Rel(author, blog, "Creates and manages content", "HTTPS")
+
+@enduml
