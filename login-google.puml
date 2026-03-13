@@ -1,0 +1,20 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+!define FONTAWESOME https://raw.githubusercontent.com/tupadr3/plantuml-icon-font-sprites/master/font-awesome-5
+!include FONTAWESOME/users.puml
+!include FONTAWESOME/google.puml
+
+title "SaaS App - Login with Google - Context Diagram"
+
+Person(user, "User", "Person who accesses the SaaS app and authenticates via Google account", $sprite="users")
+
+System_Boundary(sb, "SaaS App") {
+    System(app_saas, "SaaS App", "Web application that delegates authentication to Google Identity Platform")
+}
+
+System_Ext(auth, "Google Identity Platform", "Third-party service responsible for authenticating users", $sprite="google")
+
+Rel(user, app_saas, "Accesses and uses the application", "HTTPS")
+BiRel(app_saas, auth, "Delegates user authentication", "HTTPS/OAuth 2.0")
+
+@enduml
