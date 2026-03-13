@@ -1,0 +1,22 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+!define FONTAWESOME https://raw.githubusercontent.com/tupadr3/plantuml-icon-font-sprites/master/font-awesome-5
+!include FONTAWESOME/users.puml
+!define GOVICONS https://raw.githubusercontent.com/tupadr3/plantuml-icon-font-sprites/master/govicons
+!include GOVICONS/mobile.puml
+
+title "App Weather - Context Diagram"
+
+Person(user, "User", "User who checks the weather forecast and current weather conditions", $sprite="users")
+
+System_Boundary(sb, "Weather App") {
+   System(weather_app, "Weather App", "A mobile application that provides weather forecasts and current weather conditions", $sprite="mobile")
+}
+
+System_Ext(weather_api, "Open Weather Map", "A third-party service that provides weather data")
+
+Rel(user, weather_app, "Checks weather forecast and current weather conditions", "HTTPS")
+Rel(weather_app, weather_api, "Fetches current weather and forecast data", "HTTPS/REST")
+
+@enduml
