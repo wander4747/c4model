@@ -1,0 +1,26 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+!define FONTAWESOME https://raw.githubusercontent.com/tupadr3/plantuml-icon-font-sprites/master/font-awesome-5
+!include FONTAWESOME/users.puml
+!include FONTAWESOME/paypal.puml
+!include FONTAWESOME/envelope.puml
+
+title "Ecommerce - Context Diagram"
+
+Person(client, "Customer", "Customer who browses and purchases products from the online store", $sprite="users")
+Person(administrator, "Administrator", "Store owner or staff responsible for managing products, inventory and orders", $sprite="users")
+
+System_Boundary(sb, "Ecommerce System") {
+    System(ecommerce, "Ecommerce System", "Ecommerce system that allows customers to buy products online and administrators to manage the system")
+}
+
+Rel(client, ecommerce, "Browses and purchases products", "HTTPS")
+Rel(administrator, ecommerce, "Manages products, inventory and monitors orders", "HTTPS")
+
+System_Ext(payment_gateway, "Paypal Gateway", "Third-party service responsible for processing online payments", $sprite="paypal")
+Rel(ecommerce, payment_gateway, "Processes online payments", "HTTPS/REST")
+
+System_Ext(email_service, "SendGrid", "Third-party service responsible for sending email notifications", $sprite="envelope")
+Rel(ecommerce, email_service, "Sends transactional email notifications", "HTTPS/REST")
+
+@enduml
