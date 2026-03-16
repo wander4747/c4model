@@ -1,0 +1,28 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+!define FONTAWESOME https://raw.githubusercontent.com/tupadr3/plantuml-icon-font-sprites/master/font-awesome-5
+!define DEVICONS https://raw.githubusercontent.com/tupadr3/plantuml-icon-font-sprites/master/devicons
+!include FONTAWESOME/users.puml
+!include DEVICONS/react.puml
+!include DEVICONS/redis.puml
+!include DEVICONS/mysql.puml
+!include DEVICONS/nodejs.puml
+
+title "Ecommerce App - Container Diagram"
+
+Person(user, "User", "Customer who browses and purchases products from the online store", $sprite="users")
+
+System_Boundary(sb, "Ecommerce App") {
+    Container(spa, "SPA", "React", "Main interface where the customer browses products and places orders", $sprite="react")
+    Container(api, "API", "Node.js / Express", "Handles business logic, processes orders and exposes REST endpoints", $sprite="nodejs")
+    ContainerDb(db, "Database", "MySQL", "Stores product, order, customer and invoice data", $sprite="mysql")
+    ContainerDb(cache, "Cache", "Redis", "Stores session data and frequently accessed product data", $sprite="redis")
+}
+
+Rel(user, spa, "Accesses and interacts with the store", "HTTPS")
+Rel(spa, api, "Fetches and submits data", "HTTPS/REST JSON")
+Rel_R(api, db, "Reads and writes product, order and invoice data", "TCP/SQL")
+Rel_L(api, cache, "Reads and writes session data", "TCP")
+
+@enduml
