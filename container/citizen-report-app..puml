@@ -1,0 +1,30 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+!define FONTAWESOME https://raw.githubusercontent.com/tupadr3/plantuml-icon-font-sprites/master/font-awesome-5
+!define DEVICONS https://raw.githubusercontent.com/tupadr3/plantuml-icon-font-sprites/master/devicons
+!include FONTAWESOME/users.puml
+!include DEVICONS/react.puml
+!include DEVICONS/firebase.puml
+!include DEVICONS/mysql.puml
+!include DEVICONS/nodejs.puml
+
+title "Citizen Report App - Container Diagram"
+
+Person(user, "User", "Citizen who reports incidents and requests assistance via the mobile app", $sprite="users")
+
+System_Boundary(sb, "Mobile Response System") {
+    Container(mobile, "Mobile App", "React Native", "Mobile interface to report incidents and request assistance", $sprite="react")
+    Container(api, "API", "Node.js / Express", "Handles incident reports, dispatch logic and exposes REST endpoints", $sprite="nodejs")
+    ContainerDb(db, "Database", "MySQL", "Stores incident reports, user and dispatch data", $sprite="mysql")
+}
+
+System_Ext(fcm, "Firebase Cloud Messaging", "Push notification service for alerts and updates", $sprite="firebase")
+
+Rel(user, mobile, "Accesses and interacts with the mobile app", "HTTPS")
+Rel(mobile, api, "Fetches and submits data", "HTTPS/REST JSON")
+Rel_L(api, db, "Reads and writes incident and dispatch data", "TCP/SQL")
+Rel_R(api, fcm, "Sends notifications about incidents and dispatch updates", "HTTPS")
+Rel(fcm, mobile, "Delivers push notifications to the mobile app", "FCM Protocol / Push Notifications")
+
+@enduml
