@@ -1,0 +1,33 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+!define FONTAWESOME https://raw.githubusercontent.com/tupadr3/plantuml-icon-font-sprites/master/font-awesome-5
+!define DEVICONS https://raw.githubusercontent.com/tupadr3/plantuml-icon-font-sprites/master/devicons
+!include FONTAWESOME/users.puml
+!include DEVICONS/react.puml
+!include DEVICONS/redis.puml
+!include DEVICONS/mysql.puml
+!include DEVICONS/postgresql.puml
+!include DEVICONS/php.puml
+!include DEVICONS/java.puml
+
+title "E-commerce App - Authentication (JWT) - Container Diagram"
+
+Person(user, "User", "Customer who browses and purchases products from the online store", $sprite="users")
+
+System_Boundary(sb, "Ecommerce App") {
+    Container(spa, "Frontend SPA", "React", "Single-page application for the storefront", $sprite="react")
+    Container(auth, "Auth Service", "Java / Spring", "Authentication service issuing and validating JWTs", $sprite="java")
+    Container(api, "API Service", "PHP / Symfony", "Backend API handling products, orders and invoices", $sprite="php")
+    ContainerDb(auth_db, "Auth Database", "MySQL", "Stores user accounts, hashed passwords and issued refresh tokens", $sprite="mysql")
+    ContainerDb(api_db, "API Database", "PostgreSQL", "Stores product, order, customer and invoice data", $sprite="postgresql")
+    ContainerDb(cache, "Token Cache", "Redis", "Stores token blacklist and active refresh tokens", $sprite="redis")
+}
+
+Rel_D(user, spa, "Accesses and interacts with the store", "HTTPS")
+Rel_D(spa, auth, "Sends login requests and receives JWT tokens", "HTTPS/REST JSON")
+Rel_D(spa, api, "Fetches and submits store data", "HTTPS/REST JSON + JWT")
+Rel_D(auth, auth_db, "Reads and writes user credentials and refresh token data", "TCP/SQL")
+Rel_L(auth, cache, "Reads and writes token blacklist and refresh tokens", "TCP")
+Rel_D(api, api_db, "Reads and writes product and order data", "TCP/SQL")
+
+@enduml
