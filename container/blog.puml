@@ -1,0 +1,38 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+!define FONTAWESOME https://raw.githubusercontent.com/tupadr3/plantuml-icon-font-sprites/master/font-awesome-5
+!define DEVICONS https://raw.githubusercontent.com/tupadr3/plantuml-icon-font-sprites/master/devicons
+!include FONTAWESOME/users.puml
+!include FONTAWESOME/vuejs.puml
+!include FONTAWESOME/cloudflare.puml
+!include DEVICONS/postgresql.puml
+!include DEVICONS/php.puml
+
+
+title "Blog Platform - Container Diagram"
+
+Person(reader, "Reader", "User who reads articles and posts on the blog", $sprite="users")
+Person(author, "Author", "User who creates and manages content on the blog", $sprite="users")
+
+System_Boundary(sb, "Blog Platform") {
+    Container(frontend, "Frontend SPA", "Vue.js", "Public-facing single-page application where readers browse articles", $sprite="vuejs")
+    Container(cms, "CMS Admin", "Vue.js / Nuxt", "Administrative panel where authors create and manage content")
+    Container(api, "API Service", "PHP / Symfony", "Provides RESTful API endpoints for frontend and CMS", $sprite="php")
+    Container(cdn, "CDN", "Cloudflare", "Serves static assets and cached media files to readers", $sprite="cloudflare")
+    ContainerDb(content_db, "Content Database", "PostgreSQL", "Stores articles, posts, categories, comments and author data", $sprite="postgresql")
+    ContainerDb(storage, "File Storage", "Amazon S3", "Stores uploaded images, thumbnails and media files")
+}
+
+System_Ext(email, "SendGrid", "Third-party service for sending comment notification emails")
+
+Rel(reader, frontend, "Reads articles and posts", "HTTPS")
+Rel(author, cms, "Creates and manages blog content", "HTTPS")
+Rel(frontend, api, "Fetches articles and comments", "HTTPS/REST JSON")
+Rel(cms, api, "Creates, updates and publishes content", "HTTPS/REST JSON")
+Rel(api, content_db, "Reads and writes articles, posts and comments", "TCP/SQL")
+Rel(api, storage, "Uploads and retrieves media files", "HTTPS/AWS SDK")
+Rel(api, email, "Sends comment notification emails", "HTTPS/REST")
+Rel(cdn, storage, "Pulls and caches media files from origin", "HTTPS")
+Rel(frontend, cdn, "Loads static assets and media via CDN", "HTTPS")
+
+@enduml
