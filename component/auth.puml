@@ -1,0 +1,37 @@
+@startuml
+
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+!define DEVICONS https://raw.githubusercontent.com/tupadr3/plantuml-icon-font-sprites/master/devicons
+
+!include DEVICONS/redis.puml
+!include DEVICONS/postgresql.puml
+!include DEVICONS/java.puml
+!include DEVICONS/react.puml
+
+LAYOUT_WITH_LEGEND()
+
+title "Auth Service - Component Diagram"
+
+Container_Ext(spa, "Frontend SPA", "React", "Calls Auth Service endpoints", $sprite="react")
+ContainerDb_Ext(auth_db, "Auth Database", "PostgreSQL", "Stores user accounts and hashed passwords", $sprite="postgresql")
+ContainerDb_Ext(auth_cache, "Auth Cache", "Redis", "Stores token blacklist and refresh tokens", $sprite="redis")
+
+Container_Boundary(auth, "Auth Service") {
+    Component(auth_ctrl, "Auth Controller", "Spring MVC", "Receives and routes HTTP authentication requests", $sprite="java")
+    Component(auth_svc, "Auth Service", "Spring Service", "Orchestrates login, logout and token refresh flows", $sprite="java")
+    Component(token_svc, "Token Service", "Spring Service", "Issues and validates JWT access and refresh tokens", $sprite="java")
+    Component(password_svc, "Password Service", "Spring Service", "Hashes and verifies user passwords", $sprite="java")
+    Component(user_repo, "User Repository", "Spring Data JPA", "Abstracts read and write access to user data", $sprite="java")
+    Component(token_repo, "Token Repository", "Spring Data Redis", "Abstracts read and write access to token cache", $sprite="java")
+}
+
+Rel(spa, auth_ctrl, "Sends login and refresh requests", "HTTPS/REST JSON")
+Rel(auth_ctrl, auth_svc, "Delegates authentication logic", "Method call")
+Rel(auth_svc, password_svc, "Verifies and hashes passwords", "Method call")
+Rel(auth_svc, token_svc, "Issues and validates tokens", "Method call")
+Rel(auth_svc, user_repo, "Fetches user by credentials", "Method call")
+Rel(token_svc, token_repo, "Reads and writes token blacklist and refresh tokens", "Method call")
+Rel(user_repo, auth_db, "Reads and writes user data", "TCP/SQL")
+Rel(token_repo, auth_cache, "Reads and writes token cache", "TCP")
+
+@enduml
