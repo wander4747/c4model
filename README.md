@@ -91,6 +91,9 @@ c4model/
 │   ├── jwt.puml
 │   ├── spa-ecommerce.puml
 │   └── images/
+├── 📂 component/        → Diagramas de Componente (Nível 3)
+│   ├── auth.puml
+│   └── images/
 └── 📄 README.md
 ```
 
@@ -262,6 +265,41 @@ c4model/
 | API | Node.js / Express | Lógica de negócio e pedidos |
 | Database | MySQL | Produtos, pedidos e faturas |
 | Cache | Redis | Sessões e dados de produtos |
+
+</details>
+
+---
+
+## 🧩 Exemplos — Component Diagrams
+
+### 🔐 Auth Service
+
+> Arquitetura interna do serviço de autenticação com detalhamento dos componentes, fluxos de autenticação e integração com cache de tokens e banco de dados de credenciais.
+
+**Tecnologias:** React · Java/Spring · PostgreSQL · Redis  
+
+| Diagrama |
+|----------|
+| ![Auth Service Component](component/images/auth.png) |
+
+📄 [Ver código fonte](component/auth.puml)
+
+<details>
+<summary>📋 Componentes do serviço</summary>
+
+| Componente | Tecnologia | Função |
+|------------|-------------|--------|
+| Auth Controller | Spring MVC | Recebe e roteia requisições HTTP de autenticação |
+| Auth Service | Spring Service | Orquestra fluxos de login, logout e renovação de tokens |
+| Token Service | Spring Service | Emite e valida tokens JWT de acesso e refresh |
+| Password Service | Spring Service | Hash e verificação de senhas de usuários |
+| User Repository | Spring Data JPA | Abstrai acesso de leitura e escrita de dados de usuários |
+| Token Repository | Spring Data Redis | Abstrai acesso ao cache de tokens (blacklist e refresh tokens) |
+
+**Dependências Externas:**
+- **Auth Database** (PostgreSQL): Armazena contas de usuários e senhas hashadas
+- **Auth Cache** (Redis): Armazena blacklist de tokens e refresh tokens
+- **Frontend SPA** (React): Consome endpoints do serviço de autenticação
 
 </details>
 
