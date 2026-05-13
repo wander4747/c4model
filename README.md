@@ -305,6 +305,45 @@ c4model/
 
 ---
 
+### 🛒 Ecommerce System
+
+> Arquitetura interna do sistema de e-commerce detalhando a organização de três domínios principais: pedidos, produtos e carrinho de compras, com integração a sistemas externos de pagamento e e-mail.
+
+**Tecnologias:** React · Java/Spring · PostgreSQL · Stripe · SendGrid  
+
+| Diagrama |
+|----------|
+| ![Ecommerce Component](component/images/ecommerce.png) |
+
+📄 [Ver código fonte](component/ecommerce.puml)
+
+<details>
+<summary>📋 Componentes do sistema</summary>
+
+| Componente | Tecnologia | Função |
+|------------|-------------|--------|
+| Orders Controller | Spring MVC | Recebe e roteia requisições HTTP relacionadas a pedidos |
+| Order Service | Spring Service | Contém lógica de negócio para processamento de pedidos |
+| Order Repository | Spring Data JPA | Abstrai acesso de leitura e escrita de dados de pedidos |
+| Products Controller | Spring MVC | Recebe e roteia requisições HTTP relacionadas a produtos |
+| Product Service | Spring Service | Contém lógica de negócio para gerenciamento de produtos |
+| Product Repository | Spring Data JPA | Abstrai acesso de leitura e escrita de dados de produtos |
+| Cart Controller | Spring MVC | Recebe e roteia requisições HTTP relacionadas ao carrinho |
+| Cart Service | Spring Service | Contém lógica de negócio para gerenciamento do carrinho |
+| Cart Repository | Spring Data JPA | Abstrai acesso de leitura e escrita de dados do carrinho |
+| Payment Processor | Spring Service | Valida e submete requisições de pagamento ao Stripe |
+| Email Notifier | Spring Service | Envia e-mails de confirmação e status de pedidos via SendGrid |
+
+**Dependências Externas:**
+- **Frontend SPA** (React): Consome endpoints da API de e-commerce
+- **Database** (PostgreSQL): Armazena todos os dados de pedidos, produtos e carrinho
+- **Stripe**: Processa transações de pagamento
+- **SendGrid**: Envia e-mails transacionais de confirmação de pedidos
+
+</details>
+
+---
+
 ## 🎯 Boas Práticas com C4
 
 - ✅ **Comece pelo Context** — ele facilita o entendimento para todos os envolvidos

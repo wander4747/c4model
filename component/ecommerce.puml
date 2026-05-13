@@ -1,0 +1,58 @@
+@startuml
+
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+!define DEVICONS https://raw.githubusercontent.com/tupadr3/plantuml-icon-font-sprites/master/devicons
+!define FONTAWESOME https://raw.githubusercontent.com/tupadr3/plantuml-icon-font-sprites/master/font-awesome-5
+
+!include DEVICONS/postgresql.puml
+!include DEVICONS/react.puml
+!include FONTAWESOME/stripe.puml
+!include FONTAWESOME/envelope.puml
+
+LAYOUT_WITH_LEGEND()
+
+title "Ecommerce - Component Diagram"
+
+Container_Ext(spa, "Frontend SPA", "React", "Calls API endpoints", $sprite="react")
+ContainerDb_Ext(db, "Database", "PostgreSQL", "Stores all ecommerce data", $sprite="postgresql")
+System_Ext(payment, "Stripe", "Processes payments", $sprite="stripe")
+System_Ext(email, "SendGrid", "Sends order confirmation emails", $sprite="envelope")
+
+Container_Boundary(ecommerce, "Ecommerce System") {
+    Component(orders_ctrl, "Orders Controller", "Spring MVC", "Handles HTTP requests related to orders")
+    Component(order_svc, "Order Service", "Spring Service", "Contains business logic for processing orders")
+    Component(order_repo, "Order Repository", "Spring Data JPA", "Abstracts read and write access to order data")
+
+    Component(products_ctrl, "Products Controller", "Spring MVC", "Handles HTTP requests related to products")
+    Component(product_svc, "Product Service", "Spring Service", "Contains business logic for managing products")
+    Component(product_repo, "Product Repository", "Spring Data JPA", "Abstracts read and write access to product data")
+
+    Component(cart_ctrl, "Cart Controller", "Spring MVC", "Handles HTTP requests related to shopping cart")
+    Component(cart_svc, "Cart Service", "Spring Service", "Contains business logic for managing shopping cart")
+    Component(cart_repo, "Cart Repository", "Spring Data JPA", "Abstracts read and write access to cart data")
+
+    Component(payment_processor, "Payment Processor", "Spring Service", "Validates and submits payment requests to Stripe")
+    Component(email_notifier, "Email Notifier", "Spring Service", "Sends order confirmation and status emails via SendGrid")
+}
+
+Rel(spa, orders_ctrl, "Sends order-related requests", "HTTPS/REST JSON")
+Rel(orders_ctrl, order_svc, "Delegates order processing logic", "Method call")
+Rel(order_svc, order_repo, "Reads and writes order data", "Method call")
+Rel(order_svc, payment_processor, "Requests payment processing", "Method call")
+Rel(order_svc, email_notifier, "Requests order confirmation email", "Method call")
+Rel(order_repo, db, "Reads and writes order data", "TCP/SQL")
+Rel(payment_processor, payment, "Submits payment transaction", "HTTPS/REST")
+Rel(email_notifier, email, "Sends transactional email", "HTTPS/REST")
+
+Rel(spa, products_ctrl, "Sends product-related requests", "HTTPS/REST JSON")
+Rel(products_ctrl, product_svc, "Delegates product management logic", "Method call")
+Rel(product_svc, product_repo, "Reads and writes product data", "Method call")
+Rel(product_repo, db, "Reads and writes product data", "TCP/SQL")
+
+Rel(spa, cart_ctrl, "Sends cart-related requests", "HTTPS/REST JSON")
+Rel(cart_ctrl, cart_svc, "Delegates cart management logic", "Method call")
+Rel(cart_svc, cart_repo, "Reads and writes cart data", "Method call")
+Rel(cart_repo, db, "Reads and writes cart data", "TCP/SQL")
+
+@enduml
